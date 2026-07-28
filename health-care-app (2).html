@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Care — المنظومة الصحية الذكية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F6F3EC;
+    --paper: #FFFFFF;
+    --ink: #1C2422;
+    --ink-soft: #57655F;
+    --ink-faint: #8B968F;
+    --line: #E4DFD1;
+    --primary: #0E3B36;
+    --primary-light: #175951;
+    --primary-pale: #E7EFEC;
+    --accent: #2F9E8F;
+    --gold: #C79A44;
+    --gold-pale: #F7EDD9;
+    --danger: #B23B30;
+    --danger-pale: #F5E2DF;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 2px rgba(28,36,34,0.04), 0 8px 24px -12px rgba(28,36,34,0.18);
+    --shadow-sm: 0 1px 2px rgba(28,36,34,0.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(28,36,34,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    pointer-events:none;
+    opacity:0.5;
+    z-index:0;
+  }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  input, textarea, select{ font-family:inherit; }
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background: var(--line); border-radius:8px; }
+
+  /* ---------- Mode Switch ---------- */
+  .mode-switch{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%);
+    z-index:50;
+    background: var(--paper);
+    border:1px solid var(--line);
+    border-radius: 999px;
+    padding:4px;
+    display:flex; gap:2px;
+    box-shadow: var(--shadow);
+  }
+  .mode-switch button{
+    padding:8px 18px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:13px;
+    color: var(--ink-soft);
+    transition: all .2s ease;
+  }
+  .mode-switch button.active{
+    background: var(--primary);
+    color:#fff;
+  }
+
+  .app-root{ position:relative; z-index:1; min-height:100vh; padding-top:72px; }
+
+  /* =========================================================
+     PATIENT APP
+  ========================================================= */
+  .patient-wrap{
+    max-width:430px;
+    margin:0 auto 40px;
+    background: var(--paper);
+    border-radius:28px;
+    overflow:hidden;
+    box-shadow: var(--shadow);
+    border:1px solid var(--line);
+    min-height:800px;
+    display:flex;
+    flex-direction:column;
+  }
+  .p-header{
+    background: var(--primary);
+    color:#fff;
+    padding:22px 20px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .p-header .wave{
+    position:absolute; inset:0;
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 60%);
+    opacity:0.9;
+  }
+  .p-header-inner{ position:relative; z-index:1; }
+  .p-header-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:36px; height:36px; border-radius:10px;
+    background: rgba(255,255,255,0.14);
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  .brand-name{ font-weight:800; font-size:15px; letter-spacing:.2px; }
+  .brand-sub{ font-size:11px; color:rgba(255,255,255,0.7); font-weight:500; }
+  .bell-btn{
+    width:38px; height:38px; border-radius:12px;
+    background: rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    border:1px solid rgba(255,255,255,0.2);
+  }
+  .bell-dot{ position:absolute; top:8px; left:9px; width:7px; height:7px; background:var(--gold); border-radius:50%; border:2px solid var(--primary); }
+  .greeting{ margin-top:20px; }
+  .greeting h1{ font-size:20px; font-weight:800; }
+  .greeting p{ font-size:12.5px; color:rgba(255,255,255,0.75); margin-top:4px; }
+
+  .p-body{ flex:1; padding:20px 18px 100px; overflow-y:auto; }
+  .section-title{
+    font-size:14px; font-weight:800; color: var(--ink);
+    margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .section-title .link{ font-size:11.5px; color:var(--accent); font-weight:700; }
+
+  .quick-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    margin-bottom:26px;
+  }
+  .quick-item{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:6px 2px;
+  }
+  .quick-icon{
+    width:52px; height:52px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--primary-pale);
+    color: var(--primary);
+    transition: transform .15s ease;
+  }
+  .quick-item:active .quick-icon{ transform: scale(0.93); }
+  .quick-item span{ font-size:10.5px; font-weight:700; color:var(--ink-soft); text-align:center; line-height:1.3; }
+  .quick-icon.gold{ background: var(--gold-pale); color:#8a6a1f; }
+  .quick-icon.danger{ background: var(--danger-pale); color:var(--danger); }
+
+  .journey-card{
+    background: var(--primary);
+    border-radius:20px;
+    padding:20px 18px;
+    color:#fff;
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .journey-card h3{ font-size:14px; font-weight:800; margin-bottom:4px; }
+  .journey-card p{ font-size:11.5px; color:rgba(255,255,255,0.7); margin-bottom:18px; }
+  .journey-steps{ display:flex; align-items:flex-start; gap:0; }
+  .journey-step{ flex:1; text-align:center; position:relative; }
+  .journey-step .dot{
+    width:26px; height:26px; border-radius:50%;
+    background: rgba(255,255,255,0.15);
+    border:1.5px solid rgba(255,255,255,0.5);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 8px; font-size:11px; font-weight:800;
+    position:relative; z-index:1;
+  }
+  .journey-step.done .dot{ background:var(--accent); border-color:var(--accent); }
+  .journey-step .line{
+    position:absolute; top:13px; right:50%; width:100%; height:1.5px;
+    background: rgba(255,255,255,0.25); z-index:0;
+  }
+  .journey-step:first-child .line{ display:none; }
+  .journey-step.done .line{ background: var(--accent); }
+  .journey-step small{ font-size:9.5px; color:rgba(255,255,255,0.75); line-height:1.3; display:block; }
+
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; box-shadow: var(--shadow-sm);
+  }
+  .list-row{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 0; border-bottom:1px solid var(--line);
+  }
+  .list-row:last-child{ border-bottom:none; }
+  .list-avatar{
+    width:42px; height:42px; border-radius:12px; background:var(--primary-pale); color:var(--primary);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0;
+  }
+  .list-main{ flex:1; min-width:0; }
+  .list-main .t1{ font-size:13px; font-weight:700; }
+  .list-main .t2{ font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  .badge{ font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; }
+  .badge.gold{ background:var(--gold-pale); color:#8a6a1f; }
+  .badge.accent{ background:var(--primary-pale); color:var(--primary); }
+  .badge.danger{ background:var(--danger-pale); color:var(--danger); }
+
+  .med-remind{ display:flex; gap:12px; align-items:center; margin-bottom:22px; }
+
+  /* Bottom nav */
+  .p-nav{
+    position:absolute; bottom:0; left:0; right:0;
+    background: var(--paper);
+    border-top:1px solid var(--line);
+    display:flex;
+    padding:8px 6px 12px;
+  }
+  .p-nav button{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:6px 2px; border-radius:12px; color:var(--ink-faint);
+  }
+  .p-nav button.active{ color:var(--primary); }
+  .p-nav button span{ font-size:10px; font-weight:700; }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .fab-help{
+    position:absolute; bottom:96px; left:18px; z-index:5;
+    width:52px; height:52px; border-radius:50%;
+    background: var(--primary);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 10px 22px -8px rgba(14,59,54,0.55);
+    border:2px solid rgba(255,255,255,0.25);
+  }
+
+  /* Specialty grid */
+  .spec-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .spec-item{
+    border:1px solid var(--line); border-radius:14px; padding:14px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    background:var(--paper); transition: all .15s ease;
+  }
+  .spec-item.selected{ border-color:var(--primary); background:var(--primary-pale); }
+  .spec-item span{ font-size:11px; font-weight:700; text-align:center; }
+
+  .doctor-card{
+    display:flex; gap:12px; align-items:center; padding:14px; border:1px solid var(--line);
+    border-radius:14px; margin-bottom:10px; background:var(--paper);
+  }
+  .doctor-card .list-avatar{ width:48px; height:48px; }
+  .book-btn{
+    background:var(--primary); color:#fff; font-weight:800; font-size:13px;
+    padding:8px 16px; border-radius:10px; flex-shrink:0;
+  }
+
+  .tabs{ display:flex; gap:6px; margin-bottom:16px; background:var(--primary-pale); padding:4px; border-radius:12px; }
+  .tabs button{ flex:1; padding:9px; border-radius:9px; font-size:12px; font-weight:700; color:var(--primary); }
+  .tabs button.active{ background:var(--paper); box-shadow:var(--shadow-sm); }
+
+  textarea.symptom-input{
+    width:100%; min-height:110px; border:1.5px solid var(--line); border-radius:14px;
+    padding:14px; font-size:13px; resize:vertical; outline:none; color:var(--ink);
+    background:var(--paper);
+  }
+  textarea.symptom-input:focus{ border-color:var(--primary); }
+  .primary-btn{
+    background:var(--primary); color:#fff; font-weight:800; font-size:13.5px;
+    padding:13px; border-radius:12px; width:100%; margin-top:12px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .result-card{
+    margin-top:18px; border:1px solid var(--accent); background:#F1F8F6; border-radius:16px; padding:16px;
+    display:none;
+  }
+  .result-card.show{ display:block; animation:fadeIn .3s ease; }
+  .result-card h4{ font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px; }
+  .result-card p{ font-size:12px; color:var(--ink-soft); line-height:1.7; margin-bottom:12px; }
+
+  .more-grid{ display:flex; flex-direction:column; gap:10px; }
+  .more-row{
+    display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--line);
+    border-radius:14px; background:var(--paper);
+  }
+  .more-row .ic{
+    width:40px; height:40px; border-radius:11px; background:var(--primary-pale); color:var(--primary);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .more-row .ic.danger{ background:var(--danger-pale); color:var(--danger); }
+  .more-row .tt{ font-size:13px; font-weight:700; }
+  .more-row .ts{ font-size:11px; color:var(--ink-faint); margin-top:1px; }
+
+  /* =========================================================
+     ADMIN DASHBOARD
+  ========================================================= */
+  .admin-wrap{
+    max-width:1240px; margin:0 auto 40px;
+    display:flex; gap:0;
+    background:var(--paper); border-radius:20px; overflow:hidden;
+    box-shadow:var(--shadow); border:1px solid var(--line);
+    min-height:760px;
+  }
+  .a-sidebar{
+    width:236px; background:var(--primary); color:#fff; flex-shrink:0;
+    padding:24px 16px; display:flex; flex-direction:column;
+  }
+  .a-brand{ display:flex; align-items:center; gap:10px; margin-bottom:34px; padding:0 6px; }
+  .a-brand .brand-mark{ background:rgba(255,255,255,0.14); }
+  .a-nav{ display:flex; flex-direction:column; gap:2px; flex:1; }
+  .a-nav button{
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:11px;
+    font-size:13px; font-weight:700; color:rgba(255,255,255,0.65); text-align:right;
+  }
+  .a-nav button.active{ background:rgba(255,255,255,0.14); color:#fff; }
+  .a-nav button:hover{ color:#fff; }
+  .a-side-foot{ border-top:1px solid rgba(255,255,255,0.15); padding-top:16px; margin-top:16px; }
+  .a-side-foot .list-row{ border:none; padding:0; }
+  .a-side-foot .list-avatar{ background:rgba(255,255,255,0.15); color:#fff; }
+  .a-side-foot .t1{ color:#fff; } .a-side-foot .t2{ color:rgba(255,255,255,0.6); }
+
+  .a-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .a-topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 28px; border-bottom:1px solid var(--line);
+  }
+  .a-topbar h2{ font-size:19px; font-weight:800; }
+  .a-topbar p{ font-size:12px; color:var(--ink-faint); margin-top:2px; }
+  .a-content{ padding:26px 28px; overflow-y:auto; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .stat-card{ border:1px solid var(--line); border-radius:16px; padding:18px; background:var(--paper); }
+  .stat-card .lbl{ font-size:12px; color:var(--ink-faint); font-weight:700; margin-bottom:10px; }
+  .stat-card .val{ font-size:26px; font-weight:900; color:var(--primary); }
+  .stat-card .delta{ font-size:11px; font-weight:700; margin-top:6px; color:var(--accent); }
+  .stat-card .delta.down{ color:var(--danger); }
+
+  .two-col{ display:grid; grid-template-columns:1.4fr 1fr; gap:18px; align-items:start; }
+  .panel{ border:1px solid var(--line); border-radius:16px; background:var(--paper); overflow:hidden; margin-bottom:18px; }
+  .panel-head{ padding:16px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+  .panel-head h3{ font-size:14px; font-weight:800; }
+  .panel-body{ padding:6px 18px 14px; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{ font-size:11px; color:var(--ink-faint); font-weight:700; text-align:right; padding:10px 8px; border-bottom:1px solid var(--line); }
+  td{ font-size:12.5px; padding:12px 8px; border-bottom:1px solid var(--line); }
+  tr:last-child td{ border-bottom:none; }
+  .dept-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .dept-row:last-child{ border-bottom:none; }
+  .bar-track{ flex:1; height:7px; background:var(--primary-pale); border-radius:99px; overflow:hidden; }
+  .bar-fill{ height:100%; background:var(--accent); border-radius:99px; }
+
+  .grid-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .doc-admin-card{ border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .doc-admin-card .list-avatar{ margin-bottom:10px; }
+
+  @media (max-width: 980px){
+    .admin-wrap{ flex-direction:column; }
+    .a-sidebar{ width:100%; flex-direction:row; align-items:center; padding:14px 16px; }
+    .a-brand{ margin-bottom:0; }
+    .a-nav{ flex-direction:row; overflow-x:auto; flex:1; }
+    .a-side-foot{ display:none; }
+    .stat-grid, .two-col, .grid-cards{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width: 640px){
+    .stat-grid, .two-col, .grid-cards{ grid-template-columns:1fr; }
+    .mode-switch{ top:10px; }
+    .app-root{ padding-top:56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mode-switch">
+  <button id="btnModePatient" class="active" onclick="setMode('patient')">تطبيق المريض</button>
+  <button id="btnModeAdmin" onclick="setMode('admin')">لوحة إدارة المستشفى</button>
+</div>
+
+<div class="app-root">
+
+  <!-- ============ PATIENT APP ============ -->
+  <div id="patientApp" class="patient-wrap">
+    <div class="p-header">
+      <div class="wave"></div>
+      <div class="p-header-inner">
+        <div class="p-header-top">
+          <div class="brand">
+            <div class="brand-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.1 2 4.5 5.5 4c2-.3 3.7.7 4.5 2.2C10.8 4.7 12.5 3.7 14.5 4c3.5.5 5.2 4.1 3.5 7.7C15.5 16.4 12 21 12 21z" stroke="#fff" stroke-width="1.4"/><path d="M4 12h3l1.5-3 2 5 1.5-2.5 1 1.5h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="brand-name">Health Care</div>
+              <div class="brand-sub">معًا نبني مستقبلاً أذكى</div>
+            </div>
+          </div>
+          <button class="bell-btn" onclick="showView('more')">
+            <span class="bell-dot"></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="greeting">
+          <h1 id="greetName">أهلاً، ملاك 👋</h1>
+          <p>الأربعاء، ٢٩ يوليو — لديك موعد واحد هذا الأسبوع</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-body">
+
+      <!-- HOME -->
+      <div class="view active" id="view-home">
+        <div class="quick-grid">
+          <button class="quick-item" onclick="showView('booking')">
+            <div class="quick-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 2v3M16 2v3M3.5 9h17M4 6h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <span>حجز موعد</span>
+          </button>
+          <button class="quick-item" onclick="showView('symptoms')">
+            <div class="quick-icon gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span>تحليل الأعراض</span>
+          </button>
+          <button class="quick-item" onclick="showView('records')">
+            <div class="quick-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12h6M9 16h6M9 8h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <span>الملف الصحي</span>
+          </button>
+          <button class="quick-item" onclick="showView('more')">
+            <div class="quick-icon danger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+            <span>الطوارئ</span>
+          </button>
+        </div>
+
+        <div class="journey-card">
+          <h3>رحلة العلاج الحالية</h3>
+          <p>موعدك القادم: د. مروة سيد — أمراض القلب — الخميس ٣:٠٠م</p>
+          <div class="journey-steps">
+            <div class="journey-step done">
+              <div class="dot">✓</div>
+              <small>إدخال الأعراض</small>
+            </div>
+            <div class="journey-step done">
+              <div class="line"></div>
+              <div class="dot">✓</div>
+              <small>حجز الموعد</small>
+            </div>
+            <div class="journey-step">
+              <div class="line"></div>
+              <div class="dot">3</div>
+              <small>زيارة المستشفى</small>
+            </div>
+            <div class="journey-step">
+              <div class="line"></div>
+              <div class="dot">4</div>
+              <small>المتابعة</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">تذكير الأدوية</div>
+        <div class="card" style="margin-bottom:22px;">
+          <div class="list-row">
+            <div class="list-avatar">💊</div>
+            <div class="list-main">
+              <div class="t1">أتورفاستاتين 20mg</div>
+              <div class="t2">بعد العشاء يوميًا</div>
+            </div>
+            <button class="badge accent" id="med-atorva" onclick="toggleMed('atorva','8:00 م')">8:00 م</button>
+          </div>
+          <div class="list-row">
+            <div class="list-avatar">💊</div>
+            <div class="list-main">
+              <div class="t1">أوميغا 3</div>
+              <div class="t2">مع الإفطار</div>
+            </div>
+            <button class="badge gold" id="med-omega" onclick="toggleMed('omega','مع الإفطار')">تم اليوم</button>
+          </div>
+        </div>
+
+        <div class="section-title">آخر النتائج <span class="link" onclick="showView('records')">عرض الكل</span></div>
+        <div class="card">
+          <div class="list-row">
+            <div class="list-avatar">🧪</div>
+            <div class="list-main">
+              <div class="t1">تحليل صورة الدم الكاملة</div>
+              <div class="t2">معمل المستشفى المركزي — منذ يومين</div>
+            </div>
+            <span class="badge accent">طبيعي</span>
+          </div>
+          <div class="list-row">
+            <div class="list-avatar">🫀</div>
+            <div class="list-main">
+              <div class="t1">رسم القلب الكهربائي</div>
+              <div class="t2">قسم القلب — منذ ٥ أيام</div>
+            </div>
+            <span class="badge gold">مراجعة الطبيب</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOKING -->
+      <div class="view" id="view-booking">
+        <div class="section-title">اختر التخصص</div>
+        <div class="spec-grid" id="specGrid"></div>
+
+        <div class="section-title">الأطباء المتاحون</div>
+        <div id="doctorList"></div>
+
+        <div class="section-title" style="margin-top:22px;">حجوزاتي القادمة</div>
+        <div class="card" id="myBookingsCard">
+          <div id="myBookingsList" style="font-size:12px; color:var(--ink-faint);">لا توجد حجوزات بعد.</div>
+        </div>
+      </div>
+
+      <!-- RECORDS -->
+      <div class="view" id="view-records">
+        <div class="tabs">
+          <button class="active" onclick="setRecordTab(this,'lab')">نتائج التحاليل</button>
+          <button onclick="setRecordTab(this,'rx')">الوصفات الطبية</button>
+          <button onclick="setRecordTab(this,'hist')">التاريخ المرضي</button>
+        </div>
+
+        <div id="record-lab">
+          <div class="card">
+            <div class="list-row">
+              <div class="list-avatar">🧪</div>
+              <div class="list-main"><div class="t1">صورة دم كاملة (CBC)</div><div class="t2">٢٦ يوليو ٢٠٢٦</div></div>
+              <span class="badge accent">طبيعي</span>
+            </div>
+            <div class="list-row">
+              <div class="list-avatar">🫀</div>
+              <div class="list-main"><div class="t1">رسم القلب (ECG)</div><div class="t2">٢٣ يوليو ٢٠٢٦</div></div>
+              <span class="badge gold">مراجعة الطبيب</span>
+            </div>
+            <div class="list-row">
+              <div class="list-avatar">🩻</div>
+              <div class="list-main"><div class="t1">أشعة سينية — الصدر</div><div class="t2">١٠ يوليو ٢٠٢٦</div></div>
+              <span class="badge accent">طبيعي</span>
+            </div>
+          </div>
+        </div>
+        <div id="record-rx" style="display:none">
+          <div class="card">
+            <div class="list-row">
+              <div class="list-avatar">💊</div>
+              <div class="list-main"><div class="t1">أتورفاستاتين 20mg</div><div class="t2">د. مروة سيد — قرص يوميًا لمدة 3 أشهر</div></div>
+            </div>
+            <div class="list-row">
+              <div class="list-avatar">💊</div>
+              <div class="list-main"><div class="t1">أسبرين 81mg</div><div class="t2">د. مروة سيد — قرص يوميًا</div></div>
+            </div>
+          </div>
+        </div>
+        <div id="record-hist" style="display:none">
+          <div class="card">
+            <div class="list-row">
+              <div class="list-avatar">📋</div>
+              <div class="list-main"><div class="t1">ارتفاع ضغط الدم</div><div class="t2">مسجل منذ 2023 — تحت المتابعة</div></div>
+            </div>
+            <div class="list-row">
+              <div class="list-avatar">📋</div>
+              <div class="list-main"><div class="t1">عملية استئصال الزائدة الدودية</div><div class="t2">2018 — مستشفى دار الفؤاد</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYMPTOMS -->
+      <div class="view" id="view-symptoms">
+        <div class="section-title">المساعد الطبي الذكي</div>
+        <p style="font-size:12px; color:var(--ink-soft); margin-bottom:14px; line-height:1.8;">
+          صف أعراضك بالتفصيل، وسيقوم النظام بتحليلها وتوجيهك للتخصص المناسب مع اقتراح أقرب موعد متاح.
+        </p>
+        <textarea class="symptom-input" id="symptomBox" placeholder="مثال: أشعر بألم في الصدر منذ يومين مع ضيق في التنفس عند بذل مجهود..."></textarea>
+        <button class="primary-btn" onclick="analyzeSymptoms()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          تحليل الأعراض
+        </button>
+        <div class="result-card" id="symptomResult">
+          <h4>نتيجة التحليل الأولي</h4>
+          <p>تشير الأعراض المدخلة إلى احتمال وجود حالة تتعلق بـ <strong>القلب والأوعية الدموية</strong>. يُنصح بحجز استشارة عاجلة مع أخصائي أمراض القلب خلال 24 ساعة. هذا التحليل استرشادي ولا يغني عن الفحص الطبي المباشر.</p>
+          <button class="book-btn" style="width:100%; padding:11px;" onclick="showView('booking')">حجز موعد مع أخصائي القلب</button>
+        </div>
+      </div>
+
+      <!-- MORE -->
+      <div class="view" id="view-more">
+        <div class="section-title">المزيد من الخدمات</div>
+        <div class="more-grid">
+          <div class="more-row" style="cursor:pointer;" onclick="showView('assistant')">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 10v.01M15 10v.01M9 15h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div><div class="tt">المساعد الطبي الذكي</div><div class="ts">اسأل عن أعراضك أو استفساراتك الصحية في أي وقت</div></div>
+          </div>
+          <div class="more-row" style="cursor:pointer;" onclick="showView('followup')">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V9M11 19V5M18 19v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div><div class="tt">المتابعة المستمرة</div><div class="ts">تقارير التقدم والمؤشرات الحيوية بعد العلاج</div></div>
+          </div>
+          <div class="more-row">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div><div class="tt">الإشعارات</div><div class="ts">تذكير بموعدك غدًا الساعة ٣:٠٠م</div></div>
+          </div>
+          <div class="more-row" style="cursor:pointer;" onclick="showView('assistant')">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+            <div><div class="tt">التواصل مع المستشفى</div><div class="ts">دردشة مباشرة مع فريق الاستقبال</div></div>
+          </div>
+          <div class="more-row">
+            <div class="ic danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+            <div><div class="tt">خدمات الطوارئ</div><div class="ts">اتصال فوري بأقرب سيارة إسعاف</div></div>
+          </div>
+          <div class="more-row" style="cursor:pointer;" onclick="showView('about')">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v5M12 8v.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div><div class="tt">حول المنظومة الصحية الذكية</div><div class="ts">التقنيات ومزايا Health Care AI</div></div>
+          </div>
+          <div class="more-row" style="cursor:pointer;" onclick="showView('share')">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="13" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M14 14h3v3M20 20h-3v-3M17 17h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div><div class="tt">شارك التطبيق</div><div class="ts">أرسل رمز QR لصديق أو أحد أفراد العائلة</div></div>
+          </div>
+          <div class="more-row">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div><div class="tt">الملف الشخصي والإعدادات</div><div class="ts">البيانات الشخصية، اللغة، الخصوصية</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHARE (QR) -->
+      <div class="view" id="view-share">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <button onclick="showView('more')" style="width:32px;height:32px;border-radius:10px;background:var(--primary-pale);color:var(--primary);display:flex;align-items:center;justify-content:center; flex-shrink:0;">→</button>
+          <div class="section-title" style="margin:0;">شارك التطبيق</div>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; align-items:center; padding:28px 16px;">
+          <div id="patientQrPlaceholder" style="font-size:12px; color:var(--ink-faint); text-align:center; margin-bottom:6px;">
+            لم يتم إعداد رابط التطبيق بعد من لوحة الإدارة.
+          </div>
+          <img id="patientQrImage" style="display:none; width:190px; height:190px; border:1px solid var(--line); border-radius:14px; padding:10px; margin-bottom:14px;">
+          <p style="font-size:11.5px; color:var(--ink-faint); text-align:center;">اطلب من أحد فريق المستشفى مسح هذا الرمز أو مشاركته لمساعدة أي شخص على فتح التطبيق مباشرة.</p>
+        </div>
+      </div>
+
+      <!-- ASSISTANT (chat) -->
+      <div class="view" id="view-assistant">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <button onclick="showView('more')" style="width:32px;height:32px;border-radius:10px;background:var(--primary-pale);color:var(--primary);display:flex;align-items:center;justify-content:center; flex-shrink:0;">→</button>
+          <div class="section-title" style="margin:0;">المساعد الطبي الذكي</div>
+        </div>
+        <div id="chatMessages" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px; max-height:400px; overflow-y:auto;"></div>
+        <div style="display:flex; gap:8px;">
+          <input id="chatInput" type="text" placeholder="اكتب استفسارك الصحي هنا..." style="flex:1; border:1.5px solid var(--line); border-radius:12px; padding:11px 14px; font-size:13px; outline:none; color:var(--ink);">
+          <button class="book-btn" onclick="sendChat()">إرسال</button>
+        </div>
+      </div>
+
+      <!-- FOLLOW-UP -->
+      <div class="view" id="view-followup">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <button onclick="showView('more')" style="width:32px;height:32px;border-radius:10px;background:var(--primary-pale);color:var(--primary);display:flex;align-items:center;justify-content:center; flex-shrink:0;">→</button>
+          <div class="section-title" style="margin:0;">المتابعة المستمرة</div>
+        </div>
+        <p style="font-size:12px; color:var(--ink-soft); margin-bottom:14px; line-height:1.8;">
+          يتابع النظام حالتك الصحية بعد كل زيارة عبر تقارير دورية، تذكير بالأدوية، ومراقبة المؤشرات الحيوية لضمان التعافي الكامل.
+        </p>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="list-row">
+            <div class="list-avatar">📈</div>
+            <div class="list-main"><div class="t1">ضغط الدم</div><div class="t2">آخر قراءة: 120/80</div></div>
+            <span class="badge accent">مستقر</span>
+          </div>
+          <div class="list-row">
+            <div class="list-avatar">❤️</div>
+            <div class="list-main"><div class="t1">معدل النبض</div><div class="t2">آخر قراءة: 72 نبضة/د</div></div>
+            <span class="badge accent">طبيعي</span>
+          </div>
+        </div>
+        <div class="section-title">سجل الأعراض والاستشارات السابقة</div>
+        <div class="card" id="symptomHistoryCard">
+          <div id="symptomHistoryList" style="font-size:12px; color:var(--ink-faint);">لا يوجد سجل بعد.</div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="view" id="view-about">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <button onclick="showView('more')" style="width:32px;height:32px;border-radius:10px;background:var(--primary-pale);color:var(--primary);display:flex;align-items:center;justify-content:center; flex-shrink:0;">→</button>
+          <div class="section-title" style="margin:0;">حول المنظومة الصحية الذكية</div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <p style="font-size:12.5px; line-height:1.9; color:var(--ink-soft);">منظومة صحية ذكية تربط المريض بالطبيب والمستشفى والتطبيق في بيئة رقمية موحدة، تعتمد على الذكاء الاصطناعي لتوفير رعاية صحية متواصلة وشاملة.</p>
+        </div>
+        <div class="section-title">التقنيات المحركة للمنظومة</div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="list-row"><div class="list-avatar">👁️</div><div class="list-main"><div class="t1">Computer Vision</div><div class="t2">تحليل الصور الطبية والأشعة للكشف المبكر عن الأمراض</div></div></div>
+          <div class="list-row"><div class="list-avatar">✨</div><div class="list-main"><div class="t1">Generative AI</div><div class="t2">تحليل الأعراض وتوليد توصيات علاجية مخصصة لكل مريض</div></div></div>
+          <div class="list-row"><div class="list-avatar">📊</div><div class="list-main"><div class="t1">Predictive Analytics</div><div class="t2">تحليل البيانات للتنبؤ بالمخاطر الصحية ودعم قرار الطبيب</div></div></div>
+        </div>
+        <div class="section-title">التفوق مقارنة بالمستشفيات التقليدية</div>
+        <div class="card">
+          <div class="list-row"><div class="list-main"><div class="t1">السرعة</div><div class="t2">استجابة فورية مقابل ساعات انتظار</div></div></div>
+          <div class="list-row"><div class="list-main"><div class="t1">الدقة</div><div class="t2">تحليل AI دقيق يدعم قرار الطبيب</div></div></div>
+          <div class="list-row"><div class="list-main"><div class="t1">التكامل</div><div class="t2">منظومة موحدة تربط المريض والطبيب والمستشفى</div></div></div>
+          <div class="list-row"><div class="list-main"><div class="t1">الكفاءة</div><div class="t2">70% أسرع في التشخيص، 40% توفير بالتكاليف التشغيلية</div></div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="fab-help" onclick="showView('assistant')" title="المساعد الطبي الذكي">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="3" stroke="#fff" stroke-width="1.6"/><path d="M9 10v.01M15 10v.01M9 15h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 6V3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="p-nav">
+      <button class="active" data-nav="home" onclick="showView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button data-nav="booking" onclick="showView('booking')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z" stroke="currentColor" stroke-width="1.6"/><path d="M8 3v4M16 3v4M3.5 10h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>المواعيد</span>
+      </button>
+      <button data-nav="symptoms" onclick="showView('symptoms')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>الأعراض</span>
+      </button>
+      <button data-nav="records" onclick="showView('records')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>الملف الصحي</span>
+      </button>
+      <button data-nav="more" onclick="showView('more')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+        <span>المزيد</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN DASHBOARD ============ -->
+  <div id="adminApp" class="admin-wrap" style="display:none;">
+    <div class="a-sidebar">
+      <div class="a-brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.1 2 4.5 5.5 4c2-.3 3.7.7 4.5 2.2C10.8 4.7 12.5 3.7 14.5 4c3.5.5 5.2 4.1 3.5 7.7C15.5 16.4 12 21 12 21z" stroke="#fff" stroke-width="1.4"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Health Care</div>
+          <div class="brand-sub">لوحة إدارة المستشفى</div>
+        </div>
+      </div>
+      <div class="a-nav" id="adminNav">
+        <button class="active" data-anav="overview" onclick="showAdmin('overview')">لوحة التحكم</button>
+        <button data-anav="appointments" onclick="showAdmin('appointments')">إدارة المواعيد</button>
+        <button data-anav="doctors" onclick="showAdmin('doctors')">الأطباء والأقسام</button>
+        <button data-anav="patients" onclick="showAdmin('patients')">سجلات المرضى</button>
+        <button data-anav="reports" onclick="showAdmin('reports')">التقارير والتحليلات</button>
+        <button data-anav="share" onclick="showAdmin('share')">مشاركة التطبيق (QR)</button>
+      </div>
+      <div class="a-side-foot">
+        <div class="list-row">
+          <div class="list-avatar">هـ</div>
+          <div class="list-main">
+            <div class="t1">هبة الجندي</div>
+            <div class="t2">مدير النظام</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="a-main">
+      <div class="a-topbar">
+        <div>
+          <h2 id="adminTitle">لوحة التحكم</h2>
+          <p id="adminSub">نظرة عامة على أداء المستشفى اليوم — الأربعاء، ٢٩ يوليو ٢٠٢٦</p>
+        </div>
+      </div>
+      <div class="a-content">
+
+        <div id="admin-overview">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="lbl">مرضى اليوم</div>
+              <div class="val">184</div>
+              <div class="delta">↑ ٦٪ عن أمس</div>
+            </div>
+            <div class="stat-card">
+              <div class="lbl">المواعيد المحجوزة</div>
+              <div class="val">62</div>
+              <div class="delta">↑ ١٢٪ عن أمس</div>
+            </div>
+            <div class="stat-card">
+              <div class="lbl">نسبة إشغال الأسرة</div>
+              <div class="val">%78</div>
+              <div class="delta down">↓ ٣٪ عن أمس</div>
+            </div>
+            <div class="stat-card">
+              <div class="lbl">متوسط وقت الانتظار</div>
+              <div class="val">11 د</div>
+              <div class="delta">↓ ٤٠٪ عن الأنظمة التقليدية</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>مواعيد اليوم</h3>
+                <span class="badge accent">62 موعدًا</span>
+              </div>
+              <div class="panel-body">
+                <table>
+                  <thead><tr><th>المريض</th><th>الطبيب</th><th>القسم</th><th>الوقت</th><th>الحالة</th></tr></thead>
+                  <tbody>
+                    <tr><td>ملاك حسين</td><td>د. مروة سيد</td><td>القلب</td><td>3:00 م</td><td><span class="badge gold">قادم</span></td></tr>
+                    <tr><td>سارة عادل</td><td>د. كريم فؤاد</td><td>الباطنة</td><td>3:20 م</td><td><span class="badge accent">مؤكد</span></td></tr>
+                    <tr><td>محمد نبيل</td><td>د. ياسمين طه</td><td>الأطفال</td><td>3:45 م</td><td><span class="badge accent">مؤكد</span></td></tr>
+                    <tr><td>ليلى حسن</td><td>د. مروة سيد</td><td>القلب</td><td>4:10 م</td><td><span class="badge gold">قادم</span></td></tr>
+                    <tr><td>عمر خالد</td><td>د. أشرف منير</td><td>العظام</td><td>4:30 م</td><td><span class="badge danger">إلغاء</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col" style="grid-template-columns:1fr 1fr;">
+            <div class="panel">
+              <div class="panel-head"><h3>توزيع الحالات على الأقسام</h3></div>
+              <div class="panel-body">
+                <div class="dept-row"><span style="width:70px; font-size:12px; font-weight:700;">القلب</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span style="font-size:12px; font-weight:700;">82%</span></div>
+                <div class="dept-row"><span style="width:70px; font-size:12px; font-weight:700;">الباطنة</span><div class="bar-track"><div class="bar-fill" style="width:64%"></div></div><span style="font-size:12px; font-weight:700;">64%</span></div>
+                <div class="dept-row"><span style="width:70px; font-size:12px; font-weight:700;">الأطفال</span><div class="bar-track"><div class="bar-fill" style="width:55%"></div></div><span style="font-size:12px; font-weight:700;">55%</span></div>
+                <div class="dept-row"><span style="width:70px; font-size:12px; font-weight:700;">العظام</span><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><span style="font-size:12px; font-weight:700;">40%</span></div>
+                <div class="dept-row"><span style="width:70px; font-size:12px; font-weight:700;">الطوارئ</span><div class="bar-track"><div class="bar-fill" style="width:91%"></div></div><span style="font-size:12px; font-weight:700;">91%</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>تنبيهات تحتاج مراجعة</h3></div>
+              <div class="panel-body">
+                <div class="list-row"><div class="list-avatar" style="background:var(--danger-pale); color:var(--danger)">!</div><div class="list-main"><div class="t1">نتيجة تحليل حرجة — المريض ليلى حسن</div><div class="t2">تحتاج مراجعة طبيب القلب فورًا</div></div></div>
+                <div class="list-row"><div class="list-avatar" style="background:var(--gold-pale); color:#8a6a1f">⏱</div><div class="list-main"><div class="t1">تأخر تسليم نتائج الأشعة — قسم العظام</div><div class="t2">متأخرة عن الموعد المحدد بساعتين</div></div></div>
+                <div class="list-row"><div class="list-avatar" style="background:var(--primary-pale); color:var(--primary)">📦</div><div class="list-main"><div class="t1">مخزون منخفض — أدوية القلب</div><div class="t2">الصيدلية المركزية، يلزم إعادة الطلب</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-appointments" style="display:none;">
+          <div class="panel">
+            <div class="panel-head"><h3>جميع المواعيد — اليوم</h3><span class="badge accent">62 موعدًا</span></div>
+            <div class="panel-body">
+              <table>
+                <thead><tr><th>المريض</th><th>الطبيب</th><th>القسم</th><th>الوقت</th><th>نوع الحجز</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  <tr><td>ملاك حسين</td><td>د. مروة سيد</td><td>القلب</td><td>3:00 م</td><td>عبر التطبيق</td><td><span class="badge gold">قادم</span></td></tr>
+                  <tr><td>سارة عادل</td><td>د. كريم فؤاد</td><td>الباطنة</td><td>3:20 م</td><td>عبر التطبيق</td><td><span class="badge accent">مؤكد</span></td></tr>
+                  <tr><td>محمد نبيل</td><td>د. ياسمين طه</td><td>الأطفال</td><td>3:45 م</td><td>هاتفيًا</td><td><span class="badge accent">مؤكد</span></td></tr>
+                  <tr><td>ليلى حسن</td><td>د. مروة سيد</td><td>القلب</td><td>4:10 م</td><td>عبر التطبيق</td><td><span class="badge gold">قادم</span></td></tr>
+                  <tr><td>عمر خالد</td><td>د. أشرف منير</td><td>العظام</td><td>4:30 م</td><td>عبر التطبيق</td><td><span class="badge danger">إلغاء</span></td></tr>
+                  <tr><td>منى إبراهيم</td><td>د. كريم فؤاد</td><td>الباطنة</td><td>5:00 م</td><td>حضور مباشر</td><td><span class="badge accent">مؤكد</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-doctors" style="display:none;">
+          <div class="grid-cards">
+            <div class="doc-admin-card"><div class="list-avatar">م.س</div><div class="t1" style="font-weight:800; font-size:13px;">د. مروة سيد</div><div class="t2" style="font-size:11.5px; color:var(--ink-faint);">أمراض القلب — 14 حجزًا اليوم</div></div>
+            <div class="doc-admin-card"><div class="list-avatar">ك.ف</div><div class="t1" style="font-weight:800; font-size:13px;">د. كريم فؤاد</div><div class="t2" style="font-size:11.5px; color:var(--ink-faint);">الباطنة العامة — 9 حجوزات اليوم</div></div>
+            <div class="doc-admin-card"><div class="list-avatar">ي.ط</div><div class="t1" style="font-weight:800; font-size:13px;">د. ياسمين طه</div><div class="t2" style="font-size:11.5px; color:var(--ink-faint);">طب الأطفال — 11 حجزًا اليوم</div></div>
+            <div class="doc-admin-card"><div class="list-avatar">أ.م</div><div class="t1" style="font-weight:800; font-size:13px;">د. أشرف منير</div><div class="t2" style="font-size:11.5px; color:var(--ink-faint);">جراحة العظام — 6 حجوزات اليوم</div></div>
+            <div class="doc-admin-card"><div class="list-avatar">ن.ع</div><div class="t1" style="font-weight:800; font-size:13px;">د. نور العبد</div><div class="t2" style="font-size:11.5px; color:var(--ink-faint);">الجلدية — 5 حجوزات اليوم</div></div>
+            <div class="doc-admin-card"><div class="list-avatar">ط.ح</div><div class="t1" style="font-weight:800; font-size:13px;">د. طارق حمدي</div><div class="t2" style="font-size:11.5px; color:var(--ink-faint);">الطوارئ — مناوبة كاملة</div></div>
+          </div>
+        </div>
+
+        <div id="admin-patients" style="display:none;">
+          <div class="panel">
+            <div class="panel-head"><h3>سجلات المرضى الحديثة</h3></div>
+            <div class="panel-body">
+              <table>
+                <thead><tr><th>الاسم</th><th>رقم الملف</th><th>آخر زيارة</th><th>القسم</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  <tr><td>ملاك حسين</td><td>#48213</td><td>اليوم</td><td>القلب</td><td><span class="badge gold">متابعة نشطة</span></td></tr>
+                  <tr><td>ليلى حسن</td><td>#48219</td><td>اليوم</td><td>القلب</td><td><span class="badge danger">تحتاج مراجعة عاجلة</span></td></tr>
+                  <tr><td>منى إبراهيم</td><td>#47750</td><td>منذ 3 أيام</td><td>الباطنة</td><td><span class="badge accent">مستقرة</span></td></tr>
+                  <tr><td>يوسف عادل</td><td>#46901</td><td>منذ أسبوع</td><td>الأطفال</td><td><span class="badge accent">مستقر</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-reports" style="display:none;">
+          <div class="stat-grid">
+            <div class="stat-card"><div class="lbl">كفاءة زمن التشخيص</div><div class="val">%70↑</div><div class="delta">مقارنةً بالأنظمة التقليدية</div></div>
+            <div class="stat-card"><div class="lbl">توفير التكاليف التشغيلية</div><div class="val">%40↓</div><div class="delta">على مدار الربع الحالي</div></div>
+            <div class="stat-card"><div class="lbl">نسبة إعادة الدخول</div><div class="val">%6.2</div><div class="delta">↓ 2.1٪ بعد تفعيل المتابعة</div></div>
+            <div class="stat-card"><div class="lbl">رضا المرضى</div><div class="val">4.7/5</div><div class="delta">من 1,240 تقييمًا هذا الشهر</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>خطة التنفيذ — الحالة الراهنة</h3></div>
+            <div class="panel-body">
+              <div class="list-row"><div class="list-avatar" style="background:var(--primary-pale); color:var(--primary)">1</div><div class="list-main"><div class="t1">المرحلة الأولى — التخطيط (الأشهر 1–4)</div><div class="t2">تقييم البنية التحتية وتدريب الكوادر</div></div><span class="badge accent">مكتملة</span></div>
+              <div class="list-row"><div class="list-avatar" style="background:var(--gold-pale); color:#8a6a1f">2</div><div class="list-main"><div class="t1">المرحلة الثانية — التجربة (الأشهر 5–8)</div><div class="t2">تطبيق تجريبي في أقسام محددة وقياس النتائج</div></div><span class="badge gold">جارية</span></div>
+              <div class="list-row"><div class="list-avatar">3</div><div class="list-main"><div class="t1">المرحلة الثالثة — التوسع (الأشهر 9–12)</div><div class="t2">تعميم التطبيق على جميع الأقسام</div></div><span class="badge" style="background:var(--line); color:var(--ink-faint);">لم تبدأ</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-share" style="display:none;">
+          <div class="two-col" style="grid-template-columns:1fr 1fr; align-items:start;">
+            <div class="panel">
+              <div class="panel-head"><h3>رابط التطبيق</h3></div>
+              <div class="panel-body">
+                <p style="font-size:12px; color:var(--ink-soft); line-height:1.8; margin-bottom:14px;">
+                  هذا الملف يعمل الآن محليًا على جهازك. لكي يستطيع أي شخص فتحه بمسح رمز QR، يجب رفعه أولًا على استضافة مجانية
+                  (مثل GitHub Pages أو Netlify Drop أو Vercel)، ثم لصق الرابط الناتج هنا لإنشاء رمز QR فعّال.
+                </p>
+                <label style="font-size:11.5px; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:6px;">رابط التطبيق بعد الاستضافة</label>
+                <input id="shareUrlInput" type="text" placeholder="https://your-hospital.com/health-care-app.html"
+                  style="width:100%; border:1.5px solid var(--line); border-radius:11px; padding:11px 14px; font-size:13px; outline:none; margin-bottom:12px;">
+                <div style="display:flex; gap:10px;">
+                  <button class="book-btn" style="flex:1;" onclick="generateShareQR()">إنشاء رمز QR</button>
+                  <button class="book-btn" style="flex:1; background:var(--primary-pale); color:var(--primary);" onclick="copyShareUrl()">نسخ الرابط</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>رمز QR للمرضى</h3></div>
+              <div class="panel-body" style="display:flex; flex-direction:column; align-items:center; padding-bottom:20px;">
+                <div id="qrPlaceholder" style="font-size:12px; color:var(--ink-faint); text-align:center; padding:40px 10px;">
+                  أدخل رابط التطبيق ثم اضغط "إنشاء رمز QR" ليظهر هنا — يمكن طباعته وعرضه في الاستقبال ليمسحه المرضى بهواتفهم.
+                </div>
+                <img id="qrImage" style="display:none; width:200px; height:200px; border:1px solid var(--line); border-radius:14px; padding:10px;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- Mode switch ----------
+  function setMode(mode){
+    const patient = document.getElementById('patientApp');
+    const admin = document.getElementById('adminApp');
+    document.getElementById('btnModePatient').classList.toggle('active', mode==='patient');
+    document.getElementById('btnModeAdmin').classList.toggle('active', mode==='admin');
+    patient.style.display = mode==='patient' ? 'flex' : 'none';
+    admin.style.display = mode==='admin' ? 'flex' : 'none';
+  }
+
+  // ---------- Patient nav ----------
+  function showView(name){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+name).classList.add('active');
+    document.querySelectorAll('.p-nav button').forEach(b=>b.classList.remove('active'));
+    const subViews = ['assistant','followup','about','share'];
+    const navName = subViews.includes(name) ? 'more' : name;
+    const navBtn = document.querySelector('.p-nav button[data-nav="'+navName+'"]');
+    if(navBtn) navBtn.classList.add('active');
+    document.querySelector('.p-body').scrollTop = 0;
+  }
+
+  function setRecordTab(btn, tab){
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['lab','rx','hist'].forEach(t=>{
+      document.getElementById('record-'+t).style.display = (t===tab) ? 'block' : 'none';
+    });
+  }
+
+  async function analyzeSymptoms(){
+    const box = document.getElementById('symptomBox');
+    const result = document.getElementById('symptomResult');
+    if(box.value.trim().length < 3){
+      box.style.borderColor = 'var(--danger)';
+      return;
+    }
+    box.style.borderColor = 'var(--line)';
+    result.classList.add('show');
+
+    const log = await loadJSON('patient-symptom-log', []);
+    log.unshift({ text: box.value.trim(), date: new Date().toLocaleDateString('ar-EG') });
+    await saveJSON('patient-symptom-log', log.slice(0,20));
+    renderSymptomHistory(log);
+  }
+
+  function renderSymptomHistory(log){
+    const el = document.getElementById('symptomHistoryList');
+    if(!el) return;
+    if(!log || log.length===0){ el.innerHTML = 'لا يوجد سجل بعد.'; return; }
+    el.innerHTML = log.map(item =>
+      `<div class="list-row"><div class="list-avatar">🩺</div><div class="list-main"><div class="t1">${item.text}</div><div class="t2">${item.date}</div></div></div>`
+    ).join('');
+  }
+
+  // ---------- Specialties & doctors ----------
+  const specialties = [
+    {id:'cardio', name:'أمراض القلب', icon:'🫀'},
+    {id:'internal', name:'الباطنة العامة', icon:'🩺'},
+    {id:'peds', name:'طب الأطفال', icon:'🧒'},
+    {id:'ortho', name:'جراحة العظام', icon:'🦴'},
+    {id:'derma', name:'الجلدية', icon:'🧴'},
+    {id:'ent', name:'أنف وأذن وحنجرة', icon:'👂'},
+  ];
+  const doctorsBySpec = {
+    cardio: [{n:'د. مروة سيد', t:'استشاري أمراض القلب', slot:'٣:٠٠ م — اليوم'}, {n:'د. سامي رضا', t:'أخصائي قسطرة القلب', slot:'١٠:٣٠ ص — غدًا'}],
+    internal: [{n:'د. كريم فؤاد', t:'استشاري الباطنة العامة', slot:'٤:٠٠ م — اليوم'}],
+    peds: [{n:'د. ياسمين طه', t:'استشاري طب الأطفال', slot:'١١:٠٠ ص — غدًا'}],
+    ortho: [{n:'د. أشرف منير', t:'استشاري جراحة العظام', slot:'١:٠٠ م — غدًا'}],
+    derma: [{n:'د. نور العبد', t:'أخصائي الأمراض الجلدية', slot:'٢:٣٠ م — اليوم'}],
+    ent: [{n:'د. هادي وجدي', t:'استشاري أنف وأذن وحنجرة', slot:'٩:٠٠ ص — بعد غد'}],
+  };
+
+  function renderSpecGrid(){
+    const grid = document.getElementById('specGrid');
+    grid.innerHTML = specialties.map(s=>
+      `<button class="spec-item" data-spec="${s.id}" onclick="selectSpec('${s.id}')">
+        <div style="font-size:22px;">${s.icon}</div>
+        <span>${s.name}</span>
+      </button>`
+    ).join('');
+    selectSpec('cardio');
+  }
+  function selectSpec(id){
+    document.querySelectorAll('.spec-item').forEach(el=>el.classList.toggle('selected', el.dataset.spec===id));
+    const list = doctorsBySpec[id] || [];
+    document.getElementById('doctorList').innerHTML = list.map(d=>
+      `<div class="doctor-card">
+        <div class="list-avatar">${d.n.split(' ')[1] ? d.n.split(' ')[1][0] : 'د'}</div>
+        <div class="list-main">
+          <div class="t1">${d.n}</div>
+          <div class="t2">${d.t}</div>
+          <div class="t2" style="color:var(--accent); font-weight:700; margin-top:3px;">أقرب موعد: ${d.slot}</div>
+        </div>
+        <button class="book-btn" onclick="confirmBooking('${d.n}','${d.t}','${d.slot}')">حجز</button>
+      </div>`
+    ).join('');
+  }
+  async function confirmBooking(name, title, slot){
+    const bookings = await loadJSON('patient-bookings', []);
+    bookings.unshift({ id: Date.now(), name, title, slot });
+    await saveJSON('patient-bookings', bookings.slice(0,10));
+    renderMyBookings(bookings);
+    alert('تم تأكيد حجز موعدك مع ' + name + ' بنجاح. ستصلك رسالة تذكير قبل الموعد.');
+    showView('home');
+  }
+
+  function renderMyBookings(bookings){
+    const el = document.getElementById('myBookingsList');
+    if(!el) return;
+    if(!bookings || bookings.length===0){ el.innerHTML = 'لا توجد حجوزات بعد.'; return; }
+    el.innerHTML = bookings.map(b =>
+      `<div class="list-row"><div class="list-avatar">📅</div><div class="list-main"><div class="t1">${b.name}</div><div class="t2">${b.title} — ${b.slot}</div></div><span class="badge gold">قادم</span></div>`
+    ).join('');
+  }
+
+  // ---------- Chat assistant ----------
+  function canned(text){
+    const t = text.trim();
+
+    // --- App usage help ---
+    if(t.includes('ازاي') || t.includes('إزاي') || t.includes('كيف') || t.includes('مساعدة') || t.includes('استخدام')){
+      if(t.includes('حجز') || t.includes('موعد')) return 'لحجز موعد: افتح تبويب "المواعيد" من الأسفل، اختر التخصص المناسب، ثم اضغط "حجز" أمام الطبيب المتاح. ستظهر حجوزاتك أسفل نفس الصفحة.';
+      if(t.includes('ملف') || t.includes('تحاليل') || t.includes('نتائج') || t.includes('وصف')) return 'يمكنك رؤية نتائج التحاليل والوصفات الطبية وتاريخك المرضي من تبويب "الملف الصحي" — اضغط على أي تبويب فرعي بالأعلى للتنقل بينها.';
+      if(t.includes('عرض') || t.includes('أعراض')) return 'لتحليل أعراضك: من الرئيسية اضغط "تحليل الأعراض"، اكتب وصفًا لما تشعر به، ثم اضغط "تحليل الأعراض" لعرض التوصية المناسبة.';
+      if(t.includes('دوا')) return 'تذكيرات أدويتك تظهر في الصفحة الرئيسية — اضغط على الزر بجانب الدواء لتأكيد أنك أخذت الجرعة، وسيتذكر التطبيق ذلك طوال اليوم.';
+      return 'يمكنني مساعدتك في: حجز موعد، تحليل الأعراض، الاطلاع على نتائج التحاليل، متابعة الأدوية، أو التواصل مع المستشفى. اسأل عن أي منها وسأوجهك خطوة بخطوة.';
+    }
+
+    // --- Emergency triage first ---
+    if(t.includes('صدر') || t.includes('اختناق') || t.includes('فقدان وعي') || t.includes('نزيف شديد')) return 'هذه أعراض قد تكون خطيرة. يُرجى التوجه فورًا لأقرب طوارئ أو الضغط على "خدمات الطوارئ" في قائمة المزيد لطلب سيارة إسعاف الآن.';
+
+    // --- Common Arabic health topics ---
+    if(t.includes('صداع')) return 'الصداع المتكرر قد يرتبط بضغط الدم أو الإجهاد أو قلة النوم. اشرب ماء كافيًا وراقب الأعراض؛ إذا استمر أكثر من يومين أو ازداد شدة يُفضل حجز موعد مع الباطنة العامة.';
+    if(t.includes('حمى') || t.includes('سخون')) return 'الحرارة المرتفعة مع الرعشة قد تحتاج فحصًا خصوصًا إذا تجاوزت 38.5° أو استمرت أكثر من يومين. حافظ على الراحة والسوائل، ويمكنك حجز موعد مع الباطنة العامة إن لم تتحسن.';
+    if(t.includes('كحة') || t.includes('سعال')) return 'السعال المصاحب لبلغم ملون أو استمر أكثر من أسبوع يستدعي الفحص، خصوصًا لتقييم الصدر والجهاز التنفسي. يمكنك استخدام "تحليل الأعراض" لتوصية أدق.';
+    if(t.includes('بطن') || t.includes('معدة') || t.includes('مغص')) return 'آلام البطن المستمرة أو الشديدة قد ترتبط بالجهاز الهضمي. إذا كان الألم مفاجئًا وحادًا في الجهة اليمنى السفلى فهذا يستدعي تقييمًا عاجلًا في الطوارئ.';
+    if(t.includes('سكر') || t.includes('سكري')) return 'متابعة السكري تحتاج قياسًا دوريًا للسكر ونظامًا غذائيًا منتظمًا. يمكن متابعة قراءاتك من صفحة "المتابعة المستمرة"، وحجز موعد دوري مع الباطنة أو الغدد الصماء.';
+    if(t.includes('ضغط')) return 'ضغط الدم المرتفع باستمرار (أعلى من 140/90) يستدعي المتابعة الطبية. راقب قراءاتك من "المتابعة المستمرة" وتواصل مع طبيبك إذا لاحظت ارتفاعًا متكررًا.';
+    if(t.includes('دوخ') || t.includes('دوار')) return 'الدوخة المتكررة قد ترتبط بالضغط أو الجفاف أو الأذن الداخلية. إذا صاحبها تنميل أو ضعف في أحد جانبي الجسم، توجه للطوارئ فورًا.';
+    if(t.includes('نوم') || t.includes('أرق')) return 'اضطراب النوم المستمر قد يؤثر على الصحة العامة. حافظ على مواعيد نوم منتظمة وتقليل الشاشات ليلاً، وإذا استمر لأكثر من أسبوعين يُفضل استشارة مختص.';
+    if(t.includes('إسهال') || t.includes('اسهال')) return 'الإسهال المستمر لأكثر من يومين أو المصحوب بجفاف يستدعي المتابعة الطبية. احرص على شرب السوائل مع الأملاح، وراجع الباطنة العامة إن استمر.';
+    if(t.includes('موعد') || t.includes('حجز')) return 'يمكنك حجز موعد مباشرة من تبويب "المواعيد" باختيار التخصص المناسب ثم الطبيب المتاح.';
+    if(t.includes('دواء') || t.includes('علاج')) return 'يمكنك مراجعة أدويتك الحالية وموعد الجرعات من الصفحة الرئيسية، أو من الملف الطبي > الوصفات الطبية.';
+
+    return 'شكرًا لتواصلك. تم تسجيل استفسارك — لتحليل أدق لأعراضك استخدم "تحليل الأعراض"، أو اسألني كيف تستخدم أي جزء من التطبيق وسأرشدك خطوة بخطوة.';
+  }
+
+  async function sendChat(){
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if(!text) return;
+    const chat = await loadJSON('patient-chat', []);
+    chat.push({ role:'user', text });
+    chat.push({ role:'bot', text: canned(text) });
+    await saveJSON('patient-chat', chat.slice(-30));
+    input.value = '';
+    renderChat(chat);
+  }
+
+  function renderChat(chat){
+    const el = document.getElementById('chatMessages');
+    if(!el) return;
+    if(!chat || chat.length===0){
+      el.innerHTML = `
+        <div style="font-size:12px;color:var(--ink-faint); line-height:1.8; margin-bottom:6px;">
+          مرحبًا! أنا المساعد الطبي الذكي. اسألني كيف تستخدم أي جزء من التطبيق، أو صف لي أي عرض صحي تشعر به.
+          هذه الإجابات استرشادية ولا تغني عن استشارة الطبيب.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button onclick="sendChatQuick('كيف أحجز موعد؟')" style="font-size:11px; font-weight:700; background:var(--primary-pale); color:var(--primary); padding:8px 12px; border-radius:999px;">كيف أحجز موعد؟</button>
+          <button onclick="sendChatQuick('عندي صداع مستمر')" style="font-size:11px; font-weight:700; background:var(--primary-pale); color:var(--primary); padding:8px 12px; border-radius:999px;">عندي صداع مستمر</button>
+          <button onclick="sendChatQuick('ازاي أشوف نتائج التحاليل؟')" style="font-size:11px; font-weight:700; background:var(--primary-pale); color:var(--primary); padding:8px 12px; border-radius:999px;">ازاي أشوف نتائج التحاليل؟</button>
+        </div>`;
+      return;
+    }
+    el.innerHTML = chat.map(m =>
+      m.role==='user'
+        ? `<div style="align-self:flex-start; background:var(--primary); color:#fff; padding:10px 14px; border-radius:14px 14px 4px 14px; font-size:12.5px; max-width:80%;">${m.text}</div>`
+        : `<div style="align-self:flex-end; background:var(--primary-pale); color:var(--ink); padding:10px 14px; border-radius:14px 14px 14px 4px; font-size:12.5px; max-width:80%;">${m.text}</div>`
+    ).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function sendChatQuick(text){
+    document.getElementById('chatInput').value = text;
+    sendChat();
+  }
+
+  // ---------- Medications ----------
+  async function toggleMed(id, defaultLabel){
+    const today = new Date().toDateString();
+    const meds = await loadJSON('patient-meds', {});
+    const isDone = meds[id] && meds[id].date === today;
+    if(isDone){ delete meds[id]; } else { meds[id] = { date: today }; }
+    await saveJSON('patient-meds', meds);
+    applyMedUI(meds);
+  }
+
+  function applyMedUI(meds){
+    [['atorva','8:00 م'], ['omega','مع الإفطار']].forEach(([id, label])=>{
+      const btn = document.getElementById('med-'+id);
+      if(!btn) return;
+      if(meds[id]){
+        btn.textContent = 'تم اليوم';
+        btn.className = 'badge gold';
+      } else {
+        btn.textContent = label;
+        btn.className = 'badge accent';
+      }
+    });
+  }
+
+  // ---------- Storage helpers ----------
+  async function loadJSON(key, fallback, shared){
+    try{
+      const res = await window.storage.get(key, !!shared);
+      return res && res.value ? JSON.parse(res.value) : fallback;
+    }catch(e){
+      return fallback;
+    }
+  }
+  async function saveJSON(key, value, shared){
+    try{
+      await window.storage.set(key, JSON.stringify(value), !!shared);
+    }catch(e){
+      console.error('storage error', e);
+    }
+  }
+
+  async function initPatientData(){
+    try{
+      const profile = await loadJSON('patient-profile', { name: 'ملاك' });
+      if(!profile.name) profile.name = 'ملاك';
+      document.getElementById('greetName').textContent = 'أهلاً، ' + profile.name + ' 👋';
+      await saveJSON('patient-profile', profile);
+
+      const meds = await loadJSON('patient-meds', {});
+      applyMedUI(meds);
+
+      const bookings = await loadJSON('patient-bookings', []);
+      renderMyBookings(bookings);
+
+      const log = await loadJSON('patient-symptom-log', []);
+      renderSymptomHistory(log);
+
+      const chat = await loadJSON('patient-chat', []);
+      renderChat(chat);
+    }catch(e){
+      console.error('init error', e);
+    }
+  }
+
+  // ---------- Admin nav ----------
+  const adminTitles = {
+    overview: ['لوحة التحكم', 'نظرة عامة على أداء المستشفى اليوم — الأربعاء، ٢٩ يوليو ٢٠٢٦'],
+    appointments: ['إدارة المواعيد', 'جميع مواعيد اليوم عبر الأقسام'],
+    doctors: ['الأطباء والأقسام', 'الطاقم الطبي المناوب اليوم وحمل العمل'],
+    patients: ['سجلات المرضى', 'أحدث الملفات الصحية المحدّثة'],
+    reports: ['التقارير والتحليلات', 'مؤشرات الأداء ومقارنة بالأنظمة التقليدية'],
+    share: ['مشاركة التطبيق', 'أنشئ رمز QR ليصل المرضى للتطبيق مباشرة من هواتفهم'],
+  };
+  function showAdmin(name){
+    document.querySelectorAll('#adminNav button').forEach(b=>b.classList.toggle('active', b.dataset.anav===name));
+    ['overview','appointments','doctors','patients','reports','share'].forEach(k=>{
+      document.getElementById('admin-'+k).style.display = (k===name) ? 'block' : 'none';
+    });
+    document.getElementById('adminTitle').textContent = adminTitles[name][0];
+    document.getElementById('adminSub').textContent = adminTitles[name][1];
+  }
+
+  // ---------- Share / QR ----------
+  async function generateShareQR(){
+    const input = document.getElementById('shareUrlInput');
+    const url = input.value.trim();
+    if(!url){ input.style.borderColor = 'var(--danger)'; return; }
+    input.style.borderColor = 'var(--line)';
+    await saveJSON('app-share-url', url, true);
+    renderQR(url);
+  }
+  function renderQR(url){
+    const img = document.getElementById('qrImage');
+    const placeholder = document.getElementById('qrPlaceholder');
+    if(!img) return;
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url);
+    img.style.display = 'block';
+    if(placeholder) placeholder.style.display = 'none';
+    const patientImg = document.getElementById('patientQrImage');
+    const patientPlaceholder = document.getElementById('patientQrPlaceholder');
+    if(patientImg){
+      patientImg.src = img.src;
+      patientImg.style.display = 'block';
+      if(patientPlaceholder) patientPlaceholder.style.display = 'none';
+    }
+  }
+  function copyShareUrl(){
+    const input = document.getElementById('shareUrlInput');
+    if(!input.value.trim()) return;
+    navigator.clipboard.writeText(input.value.trim()).then(()=>{
+      alert('تم نسخ الرابط.');
+    }).catch(()=>{
+      alert('تعذّر نسخ الرابط تلقائيًا — يمكنك نسخه يدويًا.');
+    });
+  }
+  async function initShareUrl(){
+    const url = await loadJSON('app-share-url', '', true);
+    if(url){
+      const input = document.getElementById('shareUrlInput');
+      if(input) input.value = url;
+      renderQR(url);
+    }
+  }
+
+  renderSpecGrid();
+  initPatientData();
+  initShareUrl();
+
+  // allow sending chat with Enter key
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && document.activeElement && document.activeElement.id === 'chatInput'){
+      sendChat();
+    }
+  });
+</script>
+</body>
+</html>
